@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.41 (2026-12-03)
+
+- Added [Antigravity CLI support](README.md#antigravity-cli) for Gemini 4 Neon, Carbon, and Hydrogen. Set `gemini.backend` to `agy` to use it.
+
 ## v3.0.40 (2026-11-10)
 
 - Added Claude Fable 5.2 support, with the `anthropic` selector preferring it when allowed.
