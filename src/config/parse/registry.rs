@@ -77,7 +77,13 @@ pub fn resolve_enabled_models(
     env: &impl Fn(&str) -> Option<String>,
     providers: &HashMap<Provider, ProviderRuntimeConfig>,
 ) -> Result<Vec<String>, ConfigError> {
-    let mut builtin: Vec<String> = all_builtin_models().iter().map(|m| m.to_string()).collect();
+    let use_agy = providers
+        .get(&Provider::Gemini)
+        .is_some_and(|cfg| cfg.backend == Backend::Agy);
+    let mut builtin: Vec<String> = all_builtin_models(use_agy)
+        .iter()
+        .map(|m| m.to_string())
+        .collect();
     append_unique(&mut builtin, cursor_catalog_models(providers));
     let builtin_refs: Vec<&str> = builtin.iter().map(|m| m.as_str()).collect();
     let catalog_models = build_model_catalog(
@@ -117,6 +123,24 @@ mod tests {
     use super::super::parse_config;
     use super::super::test_helpers::{env_from, make_providers};
     use super::*;
+
+    #[test]
+    fn agy_selects_gemini_four_without_an_api_key() {
+        let env = env_from(&[("CONSULT_LLM_GEMINI_BACKEND", "agy")]);
+        let (cfg, _) = parse_config(env).unwrap();
+        assert!(
+            cfg.allowed_models
+                .iter()
+                .any(|m| m == "gemini-4-carbon-medium")
+        );
+        assert!(!cfg.allowed_models.iter().any(|m| m == "gemini-3.8-flash"));
+        assert_eq!(
+            crate::catalog::resolve_selector("gemini", &cfg.allowed_models, &HashMap::new())
+                .as_deref(),
+            Some("gemini-4-neon-high")
+        );
+        assert!(!all_builtin_models(false).contains(&"gemini-4-neon-high"));
+    }
 
     fn api_providers_without_keys() -> HashMap<Provider, ProviderRuntimeConfig> {
         make_providers(&[
@@ -283,7 +307,7 @@ mod tests {
     fn test_all_builtin_models_order() {
         // Verify the model catalog order matches the original ALL_MODELS constant.
         // Order matters: enabled_models[0] is the fallback when gpt-5.2 is absent.
-        let models = all_builtin_models();
+        let models = all_builtin_models(false);
         assert_eq!(
             models,
             vec![

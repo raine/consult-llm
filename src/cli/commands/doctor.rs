@@ -146,6 +146,7 @@ fn which(bin: &str) -> Option<PathBuf> {
 fn backend_binary(backend: &str) -> Option<&'static str> {
     match backend {
         "codex-cli" => Some("codex"),
+        "agy" => Some("agy"),
         "gemini-cli" => Some("gemini"),
         "grok-cli" => Some("grok"),
         "cursor-cli" => Some("cursor-agent"),

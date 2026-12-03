@@ -412,6 +412,7 @@ mod tests {
             Backend::Api,
             Backend::CodexCli,
             Backend::GeminiCli,
+            Backend::Agy,
             Backend::GrokCli,
             Backend::CursorCli,
             Backend::OpenCodeCli,

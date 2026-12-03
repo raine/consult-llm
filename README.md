@@ -82,7 +82,7 @@ For the more detailed flow, [continue below](#how-it-really-works).
 
 - **Get a second opinion from another model** from your agent with relevant file context (`/consult`)
 - **Have models debate the best approach** and synthesize a consensus (`/debate`)
-- **Use existing subscriptions** via CLI backends without API keys ([Gemini CLI](#gemini-cli), [Codex CLI](#codex-cli), [Pi](#pi-backend), [Cursor CLI](#cursor-cli), [Claude CLI](#profile-backend), [OpenCode](#opencode))
+- **Use existing subscriptions** via CLI backends without API keys ([Gemini CLI](#gemini-cli), [Antigravity CLI](#antigravity-cli), [Codex CLI](#codex-cli), [Pi](#pi-backend), [Cursor CLI](#cursor-cli), [Claude CLI](#profile-backend), [OpenCode](#opencode))
 - **Continue conversations across requests** with `thread_id`
 - **Copy prompts to clipboard** for browser-based LLMs (`--web`)
 - **[Monitor](#monitor) active and past runs** in a real-time TUI
@@ -449,7 +449,7 @@ A **backend** is how `consult-llm` reaches that model family:
 
 | Model family | `api` backend | CLI backends available                                  | API key env var      |
 | ------------ | ------------- | ------------------------------------------------------- | -------------------- |
-| Gemini       | yes           | `gemini-cli`, `cursor-cli`, `opencode`, `pi`, `profile` | `GEMINI_API_KEY`     |
+| Gemini       | yes           | `gemini-cli`, `agy`, `cursor-cli`, `opencode`, `pi`, `profile` | `GEMINI_API_KEY`     |
 | OpenAI       | yes           | `codex-cli`, `cursor-cli`, `opencode`, `pi`, `profile`  | `OPENAI_API_KEY`     |
 | DeepSeek     | yes           | `opencode`, `pi`, `profile`                             | `DEEPSEEK_API_KEY`   |
 | MiniMax      | yes           | `opencode`, `pi`, `profile`                             | `MINIMAX_API_KEY`    |
@@ -516,6 +516,18 @@ openai:
 Shell out to an already-installed local CLI. No API keys needed in `consult-llm`; authentication is handled by the CLI tool.
 
 A key advantage over the API backend: CLI agents can browse your codebase, run commands, and do their own research before responding. The API backend receives only the prompt and files you explicitly include.
+
+#### Antigravity CLI
+
+Use Gemini 4 Neon, Carbon, or Hydrogen through a signed-in Antigravity CLI:
+
+```bash
+agy models  # list model IDs available to your account
+consult-llm config set gemini.backend agy
+echo "Explain this project" | consult-llm -m gemini-4-neon-high
+```
+
+The effort level is part of the model ID. If you use `allowed_models`, include the IDs you want to call. Use `--thread-id` with the returned conversation ID to ask a follow-up.
 
 #### Gemini CLI
 
@@ -743,7 +755,7 @@ the conversation with full context from prior turns.
   use write-through caching for the payment endpoints.
 ```
 
-This works with Gemini CLI, Codex CLI, Cursor CLI, OpenCode, and Claude CLI. OpenCode sessions use a consult-llm-managed SQLite database per thread unless `OPENCODE_DB` is set in provider `env`; this avoids contention between unrelated parallel OpenCode runs while preserving resume for returned thread IDs. See the [debate skills](#skills) for multi-LLM workflows that use thread IDs to maintain context across debate rounds.
+This works with Antigravity CLI, Gemini CLI, Codex CLI, Cursor CLI, OpenCode, and Claude CLI. OpenCode sessions use a consult-llm-managed SQLite database per thread unless `OPENCODE_DB` is set in provider `env`; this avoids contention between unrelated parallel OpenCode runs while preserving resume for returned thread IDs. See the [debate skills](#skills) for multi-LLM workflows that use thread IDs to maintain context across debate rounds.
 
 ### Config files
 
@@ -948,7 +960,7 @@ Environment variables override config file values.
 | `CONSULT_LLM_DEFAULT_MODEL`                | Model or selector to use for single-response calls when `-m` is omitted                 | selector or exact model ID                           | first available                                      |
 | `CONSULT_LLM_DEFAULT_MODELS`               | Comma-separated ordered multi-model defaults when `-m` is omitted; duplicates preserved | selectors or exact model IDs                         | empty (falls through to default_model then fallback) |
 | `CONSULT_LLM_<PROVIDER>_SELECTOR_MODEL`    | Model the provider selector resolves to, replacing the built-in priority order          | exact model ID of that provider                      | built-in priority                                    |
-| `CONSULT_LLM_GEMINI_BACKEND`               | Backend for Gemini models                                                               | `api` `gemini-cli` `cursor-cli` `opencode` `pi` `profile` | `api`                                                |
+| `CONSULT_LLM_GEMINI_BACKEND`               | Backend for Gemini models                                                               | `api` `gemini-cli` `agy` `cursor-cli` `opencode` `pi` `profile` | `api`                                                |
 | `CONSULT_LLM_OPENAI_BACKEND`               | Backend for OpenAI models                                                               | `api` `codex-cli` `cursor-cli` `opencode` `pi` `profile`  | `api`                                                |
 | `CONSULT_LLM_DEEPSEEK_BACKEND`             | Backend for DeepSeek models                                                             | `api` `opencode` `pi` `profile`                           | `api`                                                |
 | `CONSULT_LLM_MINIMAX_BACKEND`              | Backend for MiniMax models                                                              | `api` `opencode` `pi` `profile`                           | `api`                                                |

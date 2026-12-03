@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::models::selector_priorities;
+use crate::models::{AGY_GEMINI_MODELS, selector_priorities};
 
 /// Single source of truth for model availability — drives both schema and validation
 #[derive(Clone, Debug)]
@@ -64,8 +64,14 @@ pub fn resolve_selector(
 
     // 3. Selector match — first available model from priority list
     if let Some((_, priorities)) = selector_priorities().find(|(s, _)| *s == target) {
+        let backend_models = if target == "gemini" {
+            AGY_GEMINI_MODELS
+        } else {
+            &[]
+        };
         return priorities
             .iter()
+            .chain(backend_models)
             .find(|&&m| allowed_models.iter().any(|a| a == m))
             .map(|m| m.to_string());
     }

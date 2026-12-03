@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::config::types::CliProfileType;
 use crate::config::{Backend, Config};
+use crate::executors::agy::AgyExecutor;
 use crate::executors::anthropic_api::AnthropicApiExecutor;
 use crate::executors::api::ApiExecutor;
 use crate::executors::claude_cli::{ClaudeCliConfig, ClaudeCliExecutor};
@@ -101,6 +102,10 @@ impl ExecutorProvider {
                 cfg.codex_extra_args.clone(),
                 cfg.env_for(provider).clone(),
             )),
+            Backend::Agy => Arc::new(AgyExecutor {
+                env: cfg.env_for(provider).clone(),
+                extra_args: cfg.gemini_extra_args.clone(),
+            }),
             Backend::GeminiCli => Arc::new(GeminiCliExecutor::new(
                 cfg.gemini_extra_args.clone(),
                 cfg.env_for(provider).clone(),

@@ -172,6 +172,7 @@ pub static PROVIDERS: &[ProviderSpec] = &[
         allowed_backends: &[
             "api",
             "gemini-cli",
+            "agy",
             "cursor-cli",
             "opencode",
             "pi",
@@ -474,11 +475,35 @@ impl Provider {
     }
 }
 
+pub const AGY_GEMINI_MODELS: &[&str] = &[
+    "gemini-4-neon-high",
+    "gemini-4-neon-xhigh",
+    "gemini-4-neon-medium",
+    "gemini-4-neon-low",
+    "gemini-4-carbon-medium",
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-low",
+    "gemini-pro-orchestrator-neon",
+    "gemini-pro-orchestrator",
+    "gemini-pro-orchestrator-argon",
+];
+
 /// Collect all builtin model IDs from the provider registry, in deterministic order.
-pub fn all_builtin_models() -> Vec<&'static str> {
+pub fn all_builtin_models(use_agy: bool) -> Vec<&'static str> {
     PROVIDERS
         .iter()
-        .flat_map(|spec| spec.builtin_models.iter().copied())
+        .flat_map(|spec| {
+            if use_agy && spec.provider == Provider::Gemini {
+                AGY_GEMINI_MODELS
+            } else {
+                spec.builtin_models
+            }
+        })
+        .copied()
         .collect()
 }
 
@@ -550,7 +575,7 @@ mod tests {
             ("glm-5.2", Provider::Zai),
         ];
 
-        let builtins = all_builtin_models();
+        let builtins = all_builtin_models(false);
         let expected_models: Vec<&str> = expected.iter().map(|(m, _)| *m).collect();
         for m in &builtins {
             assert!(

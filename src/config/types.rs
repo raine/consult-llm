@@ -11,6 +11,7 @@ pub enum Backend {
     Api,
     CodexCli,
     GeminiCli,
+    Agy,
     GrokCli,
     CursorCli,
     OpenCodeCli,
@@ -24,6 +25,7 @@ impl Backend {
         match s {
             "api" => Some(Backend::Api),
             "codex-cli" => Some(Backend::CodexCli),
+            "agy" => Some(Backend::Agy),
             "gemini-cli" => Some(Backend::GeminiCli),
             "grok-cli" => Some(Backend::GrokCli),
             "cursor-cli" => Some(Backend::CursorCli),
@@ -39,6 +41,7 @@ impl Backend {
         match self {
             Backend::Api => "api",
             Backend::CodexCli => "codex-cli",
+            Backend::Agy => "agy",
             Backend::GeminiCli => "gemini-cli",
             Backend::GrokCli => "grok-cli",
             Backend::CursorCli => "cursor-cli",
