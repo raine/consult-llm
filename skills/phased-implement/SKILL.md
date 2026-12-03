@@ -50,16 +50,25 @@ You are implementing one phase of a larger plan. Stay inside this phase's
 scope; other phases own the rest.
 
 1. Plan. Unless the change is simple and mechanical, use the `consult` skill
-   to ask for an implementation approach. Decide the approach yourself using
-   that input.
-2. Implement the smallest complete change that meets the acceptance checks.
-   Run the validation command and fix failures.
-3. Review. Use the `consult` skill to ask for a critical review of your diff,
-   looking for bugs, regressions, and missed acceptance checks. Fix real bugs
-   and clear must-fix issues; skip style nits and speculative suggestions.
-4. Commit your work.
-5. Finish with a short report: `RESULT: success` or `RESULT: blocked`, what
-   changed, validation result, and any open concerns.
+   to ask for an implementation approach. Ask before forming your own design,
+   so the answers are independent. Decide the approach using that input.
+2. Implement the smallest complete change that meets the acceptance checks,
+   reusing existing code before adding new layers. Run the validation command
+   and fix failures.
+3. Exercise the real result: run the CLI, app, or nearest real consumer
+   against the acceptance checks, not only the tests.
+4. Review. Use the `consult` skill to ask for a critical review of your diff,
+   looking for bugs, regressions, missed acceptance checks, and code that is
+   unnecessary or duplicates something existing. Treat findings as claims:
+   confirm each in the source before changing anything. Skip style nits and
+   speculative suggestions.
+5. Commit your work.
+6. Finish with a short report: `RESULT: success` or `RESULT: blocked`, what
+   changed, how you exercised it, validation result, and any open concerns.
+
+If you hit a decision that changes the plan, a public contract, or another
+phase's scope, stop and report `RESULT: blocked` with the question instead of
+guessing.
 ```
 
 ## 3. Review and merge
