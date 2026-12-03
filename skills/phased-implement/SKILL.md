@@ -21,10 +21,14 @@ Check `git status` and stop if uncommitted changes would make merging unsafe.
 Create `history/<YYYY-MM-DD>-phased-<slug>/` for the plan and phase prompts.
 `history/` is shared with worktrees and is not committed.
 
-Read enough source to split the work, then write `plan.md` in that directory.
-Unless the split is obvious, load the `consult-llm` skill and ask for a review of
-the phase split with `--task plan`, attaching the draft plan and key files. Keep
-the plan short and focused on scheduling. For each phase, write:
+Unless the split is obvious, consult LLMs before writing the plan. Find the
+files relevant to the task, load the `consult-llm` skill, and ask the default
+models with `--task plan` to propose how to split the task into phases,
+attaching those files. Do not draft your own split first. Combine their
+proposals into `plan.md` in that directory, choosing between them where they
+disagree.
+
+Keep the plan short and focused on scheduling. For each phase, write:
 
 - **id**: short slug, used as the worktree handle
 - **goal**: what the phase delivers and what it must not touch
