@@ -35,7 +35,26 @@ impl CliOutputParser for AgyParser {
                     );
                 }
                 // The result contains the complete response, including text from prior step updates.
-                if let Some(text) = result["response"].as_str() {
+                let text = result["response"].as_str().unwrap_or_default();
+                if text.trim().is_empty()
+                    && let Some(action) = result["denied_actions"]
+                        .as_array()
+                        .and_then(|actions| actions.first())
+                {
+                    let tool = action["display_name"]
+                        .as_str()
+                        .or_else(|| action["action"].as_str())
+                        .unwrap_or("unknown tool");
+                    let thread = result["conversation_id"]
+                        .as_str()
+                        .filter(|id| !id.is_empty())
+                        .map(|id| format!(" (conversation: {id})"))
+                        .unwrap_or_default();
+                    anyhow::bail!(
+                        "agy returned no answer after permission was denied for {tool}{thread}"
+                    );
+                }
+                if !text.is_empty() {
                     events.push(ParsedStreamEvent::AssistantText { text: text.into() });
                 }
                 if let Some(usage) = result.get("usage") {
@@ -112,6 +131,23 @@ mod tests {
         );
         assert!(
             matches!(&AgyParser.on_line(r#"{"event":"result","result":{"status":"SUCCESS","response":"OK","usage":{"input_tokens":12,"output_tokens":3}}}"#).unwrap()[..], [ParsedStreamEvent::AssistantText { text }, ParsedStreamEvent::Usage { prompt_tokens:12, completion_tokens:3, .. }] if text == "OK")
+        );
+    }
+
+    #[test]
+    fn explains_empty_success_after_headless_permission_denial() {
+        let error = AgyParser.on_line(r#"{"event":"result","result":{"status":"SUCCESS","response":"","conversation_id":"abc","denied_actions":[{"action":"command","display_name":"Bash"}]}}"#).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "agy returned no answer after permission was denied for Bash (conversation: abc)"
+        );
+    }
+
+    #[test]
+    fn preserves_nonempty_answer_after_tool_denial() {
+        let events = AgyParser.on_line(r#"{"event":"result","result":{"status":"SUCCESS","response":"Answer from available files","denied_actions":[{"action":"command"}]}}"#).unwrap();
+        assert!(
+            matches!(&events[..], [ParsedStreamEvent::AssistantText { text }] if text == "Answer from available files")
         );
     }
 
