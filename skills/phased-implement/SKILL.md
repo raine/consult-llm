@@ -65,10 +65,6 @@ scope; other phases own the rest.
 5. Commit your work.
 6. Finish with a short report: `RESULT: success` or `RESULT: blocked`, what
    changed, how you exercised it, validation result, and any open concerns.
-
-If you hit a decision that changes the plan, a public contract, or another
-phase's scope, stop and report `RESULT: blocked` with the question instead of
-guessing.
 ```
 
 ## 3. Review and merge
