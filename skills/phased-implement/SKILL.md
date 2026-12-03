@@ -18,6 +18,7 @@ Arguments are `$ARGUMENTS`. Everything is the task description, except
 ## 1. Plan
 
 Check `git status` and stop if uncommitted changes would make merging unsafe.
+Record the start commit with `git rev-parse HEAD`.
 Create `history/<YYYY-MM-DD>-phased-<slug>/` for the plan and phase prompts.
 `history/` is shared with worktrees and is not committed.
 
@@ -53,9 +54,9 @@ scope; other phases own the rest.
    that input.
 2. Implement the smallest complete change that meets the acceptance checks.
    Run the validation command and fix failures.
-3. Review. Load the `consult-llm` skill and ask for a review of your diff with
-   `--task review`, attaching the changed files and the diff. Fix real bugs and
-   clear must-fix issues; skip style nits and speculative suggestions.
+3. Review. Use the `consult` skill to ask for a critical review of your diff,
+   looking for bugs, regressions, and missed acceptance checks. Fix real bugs
+   and clear must-fix issues; skip style nits and speculative suggestions.
 4. Commit your work.
 5. Finish with a short report: `RESULT: success` or `RESULT: blocked`, what
    changed, validation result, and any open concerns.
@@ -78,10 +79,9 @@ latest code.
 ## 4. Finish
 
 When no more phases can run, run the overall validation command on the
-integrated branch. If there was more than one phase, load the `consult-llm`
-skill and ask for a review with `--task review` of the combined diff since the
-start commit, attaching the plan. Focus the review on whether the phases fit
-together. Send small, clear fixes to a follow-up phase agent; report anything
+integrated branch. If there was more than one phase, use the `consult` skill to
+ask for a critical review of the combined diff since the start commit, with the
+plan attached. Focus the review on whether the phases fit together. Send small, clear fixes to a follow-up phase agent; report anything
 bigger.
 
 Tell the user which phases merged, the validation result, review findings, and
