@@ -529,6 +529,10 @@ echo "Explain this project" | consult-llm -m gemini-4-neon-high
 
 The effort level is part of the model ID. If you use `allowed_models`, include the IDs you want to call. Use `--thread-id` with the returned conversation ID to ask a follow-up.
 
+consult-llm calls `agy` as a headless consultant. Antigravity handles sign-in, model requests, tool permissions, and conversation history. Use your own signed-in CLI. The [Antigravity terms (§6)](https://antigravity.google/terms) permit this use of the unmodified CLI, but prohibit using its credentials outside the runtime, turning it into a raw model proxy, or sharing individual entitlements.
+
+For personal accounts, Google asks you not to submit confidential information (§5). This includes attached files and code the agent can read in the working directory. If you add Neon to `default_models`, calls that omit `-m` send it the prompt too. For managed accounts, check your organization's applicable terms before sending work code.
+
 #### Gemini CLI
 
 Requires the [Gemini CLI](https://github.com/google-gemini/gemini-cli) and `gemini login`:
