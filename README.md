@@ -529,8 +529,6 @@ echo "Explain this project" | consult-llm -m gemini-4-neon-high
 
 The effort level is part of the model ID. If you use `allowed_models`, include the IDs you want to call. Use `--thread-id` with the returned conversation ID to ask a follow-up.
 
-Check the [Antigravity terms](https://antigravity.google/terms) before sharing private code with `agy`.
-
 #### Gemini CLI
 
 Requires the [Gemini CLI](https://github.com/google-gemini/gemini-cli) and `gemini login`:
