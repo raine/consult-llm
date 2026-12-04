@@ -263,16 +263,37 @@ mod tests {
         out
     }
 
-    fn isolate_state_dir() -> tempfile::TempDir {
-        // Test runs may persist stored threads via ApiChatSession::commit_turn.
-        // Pin XDG_STATE_HOME to a tempdir so we never write to the user's real
-        // state directory. The lock keeps us serialized with any other test
-        // in this crate that mutates XDG_STATE_HOME — see `test_util`.
-        let tmp = tempfile::tempdir().unwrap();
-        unsafe {
-            std::env::set_var("XDG_STATE_HOME", tmp.path());
+    struct IsolatedState {
+        _dir: tempfile::TempDir,
+        previous: Option<std::ffi::OsString>,
+        _guard: std::sync::MutexGuard<'static, ()>,
+    }
+
+    impl Drop for IsolatedState {
+        fn drop(&mut self) {
+            unsafe {
+                match &self.previous {
+                    Some(value) => std::env::set_var("XDG_STATE_HOME", value),
+                    None => std::env::remove_var("XDG_STATE_HOME"),
+                }
+            }
         }
-        tmp
+    }
+
+    fn isolate_state_dir() -> IsolatedState {
+        let guard = crate::test_util::XDG_STATE_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let previous = std::env::var_os("XDG_STATE_HOME");
+        unsafe {
+            std::env::set_var("XDG_STATE_HOME", dir.path());
+        }
+        IsolatedState {
+            _dir: dir,
+            previous,
+            _guard: guard,
+        }
     }
 
     struct RecordingHandler {
@@ -412,7 +433,7 @@ mod tests {
         runtime
     }
 
-    fn active_spool(model: &str) -> (tempfile::TempDir, RunSpool) {
+    fn active_spool(model: &str) -> (IsolatedState, RunSpool) {
         let state = isolate_state_dir();
         let spool = RunSpool::new(RunMeta {
             v: 1,
@@ -447,9 +468,6 @@ mod tests {
 
     #[test]
     fn mock_server_gemini_25_keeps_thought_tags_without_google_thinking_config() {
-        let _xdg_guard = crate::test_util::XDG_STATE_LOCK
-            .lock()
-            .unwrap_or_else(|p| p.into_inner());
         let (state, spool) = active_spool("gemini-2.5-pro");
 
         let gemini_sse = b"\
@@ -472,6 +490,7 @@ data: [DONE]\n\n\
 
     #[test]
     fn mock_server_gemini_3_includes_google_thinking_level() {
+        let _state = isolate_state_dir();
         let gemini_sse = b"\
 data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"},\"finish_reason\":\"stop\"}]}\n\n\
 data: [DONE]\n\n\
@@ -495,6 +514,7 @@ data: [DONE]\n\n\
 
     #[test]
     fn mock_server_openrouter_includes_reasoning_effort() {
+        let _state = isolate_state_dir();
         let openrouter_sse = b"\
 data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"},\"finish_reason\":\"stop\"}]}\n\n\
 data: [DONE]\n\n\
@@ -514,6 +534,7 @@ data: [DONE]\n\n\
 
     #[test]
     fn mock_server_api_model_ids() {
+        let _state = isolate_state_dir();
         let sse = b"data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
         for (provider, model, expected) in [
             (
@@ -549,9 +570,6 @@ data: [DONE]\n\n\
 
     #[test]
     fn mock_server_minimax_runtime_metadata_ignores_base_url() {
-        let _xdg_guard = crate::test_util::XDG_STATE_LOCK
-            .lock()
-            .unwrap_or_else(|p| p.into_inner());
         let (state, spool) = active_spool("MiniMax-M2.7");
 
         let minimax_sse = b"\
@@ -570,9 +588,6 @@ data: [DONE]\n\n\
 
     #[test]
     fn openai_compat_resume_request_replays_stored_turns_after_system_prompt() {
-        let _xdg_guard = crate::test_util::XDG_STATE_LOCK
-            .lock()
-            .unwrap_or_else(|p| p.into_inner());
         let _state = isolate_state_dir();
         let thread_id = "api_resume_openai";
         save_thread(thread_id);
@@ -600,9 +615,6 @@ data: [DONE]\n\n\
 
     #[test]
     fn anthropic_resume_request_replays_stored_turns_without_system_message_role() {
-        let _xdg_guard = crate::test_util::XDG_STATE_LOCK
-            .lock()
-            .unwrap_or_else(|p| p.into_inner());
         let _state = isolate_state_dir();
         let thread_id = "api_resume_anthropic";
         save_thread(thread_id);
@@ -642,9 +654,6 @@ data: {\"type\":\"message_stop\"}\n\n\
 
     #[test]
     fn mock_server_openai_and_anthropic_executors() {
-        let _xdg_guard = crate::test_util::XDG_STATE_LOCK
-            .lock()
-            .unwrap_or_else(|p| p.into_inner());
         let _state = isolate_state_dir();
 
         // --- OpenAI-compat provider -----------------------------------
