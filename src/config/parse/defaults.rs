@@ -131,7 +131,7 @@ mod tests {
         let (config, _) = parse_config(env).unwrap();
         assert_eq!(
             config.default_models,
-            vec!["gpt-6.2-astra", "gemini-3.8-flash", "gpt-6.2-astra"]
+            vec!["gpt-6.2-astra", "gemini-4-neon", "gpt-6.2-astra"]
         );
     }
 
@@ -226,7 +226,7 @@ mod tests {
         assert_eq!(registry.default_models, config.default_models);
         assert_eq!(
             registry.default_models,
-            vec!["gpt-6.2-astra", "gemini-3.8-flash", "gpt-6.2-astra"]
+            vec!["gpt-6.2-astra", "gemini-4-neon", "gpt-6.2-astra"]
         );
     }
 }

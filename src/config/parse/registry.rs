@@ -136,7 +136,7 @@ mod tests {
             Some("gemini-4-neon")
         );
         assert!(!cfg.allowed_models.iter().any(|m| m == "gemini-4-neon-high"));
-        assert!(!all_builtin_models(false).contains(&"gemini-4-neon"));
+        assert!(!cfg.allowed_models.iter().any(|m| m == "gemini-4-argon"));
     }
 
     fn api_providers_without_keys() -> HashMap<Provider, ProviderRuntimeConfig> {
@@ -312,6 +312,10 @@ mod tests {
                 "gemini-3-pro-preview",
                 "gemini-3.1-pro-preview",
                 "gemini-3.8-flash",
+                "gemini-4-argon",
+                "gemini-4-carbon",
+                "gemini-4-hydrogen",
+                "gemini-4-neon",
                 "deepseek-v4-pro",
                 "gpt-5.2",
                 "gpt-5.4",
@@ -320,10 +324,14 @@ mod tests {
                 "gpt-6.2-astra",
                 "gpt-6-sol",
                 "gpt-6.1-sol",
+                "gpt-6.2-sol",
                 "gpt-5.5",
                 "gpt-5.3-codex",
                 "gpt-5.2-codex",
                 "MiniMax-M2.7",
+                "MiniMax-M3",
+                "MiniMax-M3.1-Flash",
+                "MiniMax-M4",
                 "claude-fable-5-2",
                 "claude-fable-5-1",
                 "claude-fable-5",
@@ -334,6 +342,8 @@ mod tests {
                 "grok-4.6",
                 "openrouter/auto",
                 "glm-5.2",
+                "glm-5.3",
+                "glm-5.4",
             ]
         );
     }
