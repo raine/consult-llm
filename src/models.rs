@@ -228,6 +228,7 @@ pub static PROVIDERS: &[ProviderSpec] = &[
             "gpt-5.4",
             "gpt-5.6-sol",
             "gpt-6-astra",
+            "gpt-6.2-astra",
             "gpt-6-sol",
             "gpt-6.1-sol",
             "gpt-5.5",
@@ -235,6 +236,7 @@ pub static PROVIDERS: &[ProviderSpec] = &[
             "gpt-5.2-codex",
         ],
         selector_priorities: &[
+            "gpt-6.2-astra",
             "gpt-6-astra",
             "gpt-5.6-sol",
             "gpt-6.1-sol",
@@ -549,6 +551,7 @@ mod tests {
             ("gpt-5.4", Provider::OpenAI),
             ("gpt-5.6-sol", Provider::OpenAI),
             ("gpt-6-astra", Provider::OpenAI),
+            ("gpt-6.2-astra", Provider::OpenAI),
             ("gpt-6-sol", Provider::OpenAI),
             ("gpt-6.1-sol", Provider::OpenAI),
             ("gpt-5.5", Provider::OpenAI),
