@@ -8,8 +8,31 @@ use super::{
 };
 
 pub struct AgyExecutor {
+    pub effort: Option<String>,
     pub env: BTreeMap<String, String>,
     pub extra_args: Vec<String>,
+}
+
+fn default_effort(model: &str) -> Option<&'static str> {
+    match model {
+        "gemini-4-neon" | "gemini-4-hydrogen" => Some("high"),
+        "gemini-4-carbon" => Some("medium"),
+        _ => None,
+    }
+}
+
+impl AgyExecutor {
+    fn wire_model(&self, model: &str) -> anyhow::Result<String> {
+        let Some(effort) = self.reasoning_effort(model) else {
+            return Ok(model.to_owned());
+        };
+        anyhow::ensure!(
+            matches!(effort, "low" | "medium" | "high")
+                || (effort == "xhigh" && model != "gemini-4-carbon"),
+            "Unsupported gemini.reasoning_effort '{effort}' for {model}"
+        );
+        Ok(format!("{model}-{effort}"))
+    }
 }
 
 struct AgyParser;
@@ -80,6 +103,10 @@ impl LlmExecutor for AgyExecutor {
         }
     }
 
+    fn reasoning_effort(&self, model: &str) -> Option<&str> {
+        default_effort(model).map(|default| self.effort.as_deref().unwrap_or(default))
+    }
+
     fn backend_name(&self) -> &'static str {
         "agy"
     }
@@ -88,7 +115,7 @@ impl LlmExecutor for AgyExecutor {
         let req = prepare_cli_request(req, append_file_refs);
         let mut args = vec![
             "--model".into(),
-            req.model,
+            self.wire_model(&req.model)?,
             "--mode=plan".into(),
             "--input-format=stream-json".into(),
             "--output-format=stream-json".into(),
@@ -117,6 +144,33 @@ impl LlmExecutor for AgyExecutor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn maps_stable_models_to_supported_agy_presets() {
+        let mut executor = AgyExecutor {
+            env: BTreeMap::new(),
+            extra_args: vec![],
+            effort: None,
+        };
+        assert_eq!(
+            executor.wire_model("gemini-4-neon").unwrap(),
+            "gemini-4-neon-high"
+        );
+        assert_eq!(
+            executor.wire_model("gemini-4-carbon").unwrap(),
+            "gemini-4-carbon-medium"
+        );
+        executor.effort = Some("xhigh".into());
+        assert_eq!(
+            executor.wire_model("gemini-4-hydrogen").unwrap(),
+            "gemini-4-hydrogen-xhigh"
+        );
+        assert!(executor.wire_model("gemini-4-carbon").is_err());
+        assert_eq!(
+            executor.wire_model("gemini-pro-orchestrator").unwrap(),
+            "gemini-pro-orchestrator"
+        );
+    }
 
     #[test]
     fn extracts_conversation_response_and_usage_without_repeating_deltas() {

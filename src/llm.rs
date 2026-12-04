@@ -103,6 +103,7 @@ impl ExecutorProvider {
                 cfg.env_for(provider).clone(),
             )),
             Backend::Agy => Arc::new(AgyExecutor {
+                effort: cfg.reasoning_effort_for(provider).map(str::to_owned),
                 env: cfg.env_for(provider).clone(),
                 extra_args: cfg.gemini_extra_args.clone(),
             }),

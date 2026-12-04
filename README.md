@@ -522,12 +522,12 @@ A key advantage over the API backend: CLI agents can browse your codebase, run c
 Use Gemini 4 Neon, Carbon, or Hydrogen through a signed-in Antigravity CLI:
 
 ```bash
-agy models  # list model IDs available to your account
 consult-llm config set gemini.backend agy
-echo "Explain this project" | consult-llm -m gemini-4-neon-high
+consult-llm config set gemini.reasoning_effort high
+echo "Explain this project" | consult-llm -m gemini-4-neon
 ```
 
-The effort level is part of the model ID. If you use `allowed_models`, include the IDs you want to call. Use `--thread-id` with the returned conversation ID to ask a follow-up.
+Use the base model ID in commands, `allowed_models`, and `default_models` (for example, replace `gemini-4-neon-high` with `gemini-4-neon`). Change `gemini.reasoning_effort` between calls to change the next turn, including when resuming with `--thread-id`. Neon and Hydrogen default to `high` and also accept `low`, `medium`, or `xhigh`; Carbon defaults to `medium` and accepts `low` or `high`.
 
 #### Gemini CLI
 
@@ -972,7 +972,7 @@ Environment variables override config file values.
 | `CONSULT_LLM_EXTRA_MODELS`                 | Comma-separated extra model IDs to add to the catalog                                   | model IDs                                            |                                                      |
 | `CONSULT_LLM_CODEX_REASONING_EFFORT`       | Reasoning effort for Codex CLI backend                                                  | `none` `minimal` `low` `medium` `high` `xhigh`       | `high`                                               |
 | `CONSULT_LLM_CODEX_EXTRA_ARGS`             | Extra CLI args appended to `codex exec` (shell-quoted)                                  | e.g. `--dangerously-bypass-approvals-and-sandbox`    |                                                      |
-| `CONSULT_LLM_GEMINI_REASONING_EFFORT`      | Reasoning effort for Gemini API, OpenCode, and Pi backends                              | `low` `medium` `high`                                | unset                                                |
+| `CONSULT_LLM_GEMINI_REASONING_EFFORT`      | Reasoning effort for Gemini API, agy, OpenCode, and Pi backends | `low` `medium` `high` (`xhigh` for agy Neon/Hydrogen)                                | unset                                                |
 | `CONSULT_LLM_GEMINI_EXTRA_ARGS`            | Extra CLI args appended to `gemini` (shell-quoted)                                      | shell-quoted args                                    |                                                      |
 | `CONSULT_LLM_GROK_REASONING_EFFORT`        | Reasoning effort for Grok CLI and API backends                                          | `low` `medium` `high`                                | unset                                                |
 | `CONSULT_LLM_GROK_EXTRA_ARGS`              | Extra CLI args appended to `grok` (shell-quoted)                                        | shell-quoted args                                    |                                                      |

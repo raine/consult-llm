@@ -128,18 +128,15 @@ mod tests {
     fn agy_selects_gemini_four_without_an_api_key() {
         let env = env_from(&[("CONSULT_LLM_GEMINI_BACKEND", "agy")]);
         let (cfg, _) = parse_config(env).unwrap();
-        assert!(
-            cfg.allowed_models
-                .iter()
-                .any(|m| m == "gemini-4-carbon-medium")
-        );
+        assert!(cfg.allowed_models.iter().any(|m| m == "gemini-4-carbon"));
         assert!(!cfg.allowed_models.iter().any(|m| m == "gemini-3.8-flash"));
         assert_eq!(
             crate::catalog::resolve_selector("gemini", &cfg.allowed_models, &HashMap::new())
                 .as_deref(),
-            Some("gemini-4-neon-high")
+            Some("gemini-4-neon")
         );
-        assert!(!all_builtin_models(false).contains(&"gemini-4-neon-high"));
+        assert!(!cfg.allowed_models.iter().any(|m| m == "gemini-4-neon-high"));
+        assert!(!all_builtin_models(false).contains(&"gemini-4-neon"));
     }
 
     fn api_providers_without_keys() -> HashMap<Provider, ProviderRuntimeConfig> {
