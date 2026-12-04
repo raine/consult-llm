@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.42 (2026-12-04)
+
+- Added GPT-6.2 Astra and Sol, Gemini 4 Neon, Carbon, Hydrogen, and Argon through the Gemini API, MiniMax M3, M3.1 Flash, and M4, and GLM 5.3 and 5.4. The provider selectors now prefer GPT-6.2 Astra, Gemini 4 Neon, MiniMax M4, and GLM 5.4 when allowed.
+- Antigravity consultations can change thinking level between turns without starting a new thread. Replace effort-suffixed IDs such as `gemini-4-neon-high` with `gemini-4-neon` in commands and config, and set `gemini.reasoning_effort` to the desired level.
+- Simplified `/phased-implement`: phase agents consult on the plan, verify their work, and get a review before merge. Existing invocations should drop all workflow flags except `--plan`.
+
 ## v3.0.41 (2026-12-03)
 
 - Added [Antigravity CLI support](README.md#antigravity-cli) for Gemini 4 Neon, Carbon, and Hydrogen. Set `gemini.backend` to `agy` to use it.
