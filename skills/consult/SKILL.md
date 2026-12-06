@@ -68,4 +68,5 @@ Before using the response, apply the loaded `consult-llm` skill's context reques
 
 - ALWAYS gather file context before consulting.
 - **Pass through the user's query faithfully** — do NOT add your own theories, suspects, analysis, or suggested solutions to the prompt. The user's intent is the prompt. Rephrase as needed so the prompt reads as a direct question to the LLM, not a meta-instruction to you. You may add brief factual context (e.g. "we recently changed X to Y"), but never inject your own diagnostic opinions or hypotheses. Do not pass the user's query verbatim if it is phrased as an instruction to you rather than a question for the LLM.
+- **Do not break an open question into your own checklist.** A numbered list of sub-questions, candidate options ("A vs B?"), or areas to cover puts your design into the prompt, and the models answer your outline instead of forming their own. State known facts as facts, not as questions to answer.
 - Provide focused, relevant files (quality over quantity).

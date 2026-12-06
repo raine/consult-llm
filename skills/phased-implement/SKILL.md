@@ -51,7 +51,11 @@ scope; other phases own the rest.
 
 1. Plan. Unless the change is simple and mechanical, use the `consult` skill
    to ask for an implementation approach. Ask before forming your own design,
-   so the answers are independent. Decide the approach using that input.
+   so the answers are independent. Give the goal, fixed decisions, and known
+   facts, then ask one open question. Do not add a numbered list of
+   sub-questions or "X vs Y?" options: that outline is your design, and every
+   consultant will fill it in instead of forming its own. Decide the approach
+   using that input.
 2. Implement the smallest complete change that meets the acceptance checks,
    reusing existing code before adding new layers. Run the validation command
    and fix failures.
