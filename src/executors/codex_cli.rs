@@ -27,6 +27,46 @@ impl CodexCliExecutor {
             env,
         }
     }
+
+    fn build_args(
+        &self,
+        model: &str,
+        file_paths: Option<&[std::path::PathBuf]>,
+        thread_id: Option<&str>,
+    ) -> Vec<String> {
+        let mut args: Vec<String> = vec!["exec".to_string()];
+        if thread_id.is_some() {
+            args.push("resume".to_string());
+        }
+        args.extend(["--json".to_string(), "--skip-git-repo-check".to_string()]);
+        args.push("-c".to_string());
+        args.push(format!(
+            "model_reasoning_effort=\"{}\"",
+            self.codex_reasoning_effort
+        ));
+        // Consultations are reviews, so pin a read-only sandbox instead of
+        // inheriting `sandbox_mode` from ~/.codex/config.toml. `codex exec
+        // resume` has no `-s` flag, but a `-c sandbox_mode` override also
+        // replaces the sandbox persisted with a resumed thread. Headless exec
+        // already defaults to the `never` approval policy, so commands the
+        // sandbox blocks fail instead of waiting for approval. A later
+        // `sandbox_mode` override or sandbox flag in `extra_args` wins.
+        args.push("-c".to_string());
+        args.push("sandbox_mode=\"read-only\"".to_string());
+
+        // --add-dir is not supported by `codex exec resume`
+        if thread_id.is_none() {
+            args.extend(build_extra_dir_args(file_paths, "--add-dir"));
+        }
+
+        args.push("-m".to_string());
+        args.push(model.to_string());
+        args.extend(self.extra_args.iter().cloned());
+        if let Some(t) = thread_id {
+            args.push(t.to_string());
+        }
+        args
+    }
 }
 
 pub fn parse_codex_line(line: &str) -> StreamEvents {
@@ -148,31 +188,11 @@ impl LlmExecutor for CodexCliExecutor {
 
     fn execute(&self, req: ExecutionRequest) -> anyhow::Result<ExecuteResult> {
         let prepared = prepare_cli_request(req, append_file_refs);
-        let fps = prepared.file_paths.as_deref();
-        let tid = prepared.thread_id.as_deref();
-
-        let mut args: Vec<String> = vec!["exec".to_string()];
-        if tid.is_some() {
-            args.push("resume".to_string());
-        }
-        args.extend(["--json".to_string(), "--skip-git-repo-check".to_string()]);
-        args.push("-c".to_string());
-        args.push(format!(
-            "model_reasoning_effort=\"{}\"",
-            self.codex_reasoning_effort
-        ));
-
-        // --add-dir is not supported by `codex exec resume`
-        if tid.is_none() {
-            args.extend(build_extra_dir_args(fps, "--add-dir"));
-        }
-
-        args.push("-m".to_string());
-        args.push(prepared.model.clone());
-        args.extend(self.extra_args.iter().cloned());
-        if let Some(t) = tid {
-            args.push(t.to_string());
-        }
+        let args = self.build_args(
+            &prepared.model,
+            prepared.file_paths.as_deref(),
+            prepared.thread_id.as_deref(),
+        );
 
         let mut parser = parse_codex_line;
         run_cli_executor_with_env(
@@ -192,6 +212,51 @@ impl LlmExecutor for CodexCliExecutor {
 mod tests {
     use super::*;
     use crate::executors::stream::StreamReducer;
+
+    fn executor(extra_args: &[&str]) -> CodexCliExecutor {
+        CodexCliExecutor::new(
+            "high".to_string(),
+            extra_args.iter().map(|s| s.to_string()).collect(),
+            Default::default(),
+        )
+    }
+
+    fn sandbox_override_index(args: &[String]) -> Option<usize> {
+        args.windows(2)
+            .position(|w| w[0] == "-c" && w[1] == "sandbox_mode=\"read-only\"")
+    }
+
+    #[test]
+    fn new_thread_runs_in_read_only_sandbox() {
+        let args = executor(&[]).build_args("gpt-6", None, None);
+        assert_eq!(args[0], "exec");
+        assert_ne!(args[1], "resume");
+        assert!(sandbox_override_index(&args).is_some(), "{args:?}");
+        assert!(!args.iter().any(|a| a == "-s" || a == "--sandbox"));
+    }
+
+    #[test]
+    fn resumed_thread_runs_in_read_only_sandbox() {
+        let args = executor(&[]).build_args("gpt-6", None, Some("thread-1"));
+        assert_eq!(&args[..2], ["exec", "resume"]);
+        assert!(sandbox_override_index(&args).is_some(), "{args:?}");
+        assert_eq!(args.last().map(String::as_str), Some("thread-1"));
+    }
+
+    #[test]
+    fn extra_args_follow_read_only_sandbox_override() {
+        let args = executor(&["-c", "sandbox_mode=\"workspace-write\""]).build_args(
+            "gpt-6",
+            None,
+            Some("thread-1"),
+        );
+        let pinned = sandbox_override_index(&args).unwrap();
+        let user = args
+            .iter()
+            .position(|a| a == "sandbox_mode=\"workspace-write\"")
+            .unwrap();
+        assert!(pinned < user, "{args:?}");
+    }
 
     #[test]
     fn test_parse_codex_line_thread_started() {

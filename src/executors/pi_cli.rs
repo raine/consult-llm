@@ -26,7 +26,35 @@ impl PiCliExecutor {
             env,
         }
     }
+
+    fn build_args(&self, model: &str, thread_id: Option<&str>) -> Vec<String> {
+        // Pi has no sandbox, so consultations get only its read-only built-in
+        // tools. Without the shell, edit, and write tools, the model cannot
+        // change files.
+        let mut args = vec![
+            "--mode".to_string(),
+            "json".to_string(),
+            "--provider".to_string(),
+            self.provider.clone(),
+            "--model".to_string(),
+            model.to_string(),
+            "--tools".to_string(),
+            PI_READ_ONLY_TOOLS.to_string(),
+        ];
+
+        if let Some(effort) = self.reasoning_effort.as_deref() {
+            args.push("--thinking".to_string());
+            args.push(pi_reasoning_effort(effort).to_string());
+        }
+        if let Some(thread_id) = thread_id {
+            args.push("--session".to_string());
+            args.push(thread_id.to_string());
+        }
+        args
+    }
 }
+
+const PI_READ_ONLY_TOOLS: &str = "read,grep,find,ls";
 
 #[derive(Default)]
 pub struct PiOutputParser {
@@ -208,23 +236,7 @@ impl LlmExecutor for PiCliExecutor {
 
     fn execute(&self, req: ExecutionRequest) -> anyhow::Result<ExecuteResult> {
         let prepared = prepare_cli_request(req, append_file_refs);
-        let mut args = vec![
-            "--mode".to_string(),
-            "json".to_string(),
-            "--provider".to_string(),
-            self.provider.clone(),
-            "--model".to_string(),
-            prepared.model.clone(),
-        ];
-
-        if let Some(effort) = self.reasoning_effort.as_deref() {
-            args.push("--thinking".to_string());
-            args.push(pi_reasoning_effort(effort).to_string());
-        }
-        if let Some(thread_id) = prepared.thread_id.as_deref() {
-            args.push("--session".to_string());
-            args.push(thread_id.to_string());
-        }
+        let args = self.build_args(&prepared.model, prepared.thread_id.as_deref());
 
         let mut parser = PiOutputParser::default();
         run_cli_executor_with_env(
@@ -329,6 +341,19 @@ mod tests {
         .unwrap();
         assert_eq!(tool_detail(&event), Some("src/main.rs"));
         assert_eq!(tool_error(&event).as_deref(), Some("missing"));
+    }
+
+    #[test]
+    fn limits_new_and_resumed_sessions_to_read_only_tools() {
+        let executor = PiCliExecutor::new("openai-codex".to_string(), None, Default::default());
+        for thread_id in [None, Some("session-1")] {
+            let args = executor.build_args("gpt-6", thread_id);
+            assert!(
+                args.windows(2)
+                    .any(|w| w == ["--tools", "read,grep,find,ls"]),
+                "{args:?}"
+            );
+        }
     }
 
     #[test]

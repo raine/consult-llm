@@ -28,6 +28,46 @@ impl GrokCliExecutor {
             env,
         }
     }
+
+    fn build_args(&self, model: &str, thread_id: Option<&str>, prompt: &str) -> Vec<String> {
+        let mut args = vec![
+            "--model".to_string(),
+            model.to_string(),
+            "--output-format".to_string(),
+            "streaming-json".to_string(),
+            "--no-memory".to_string(),
+            "--permission-mode".to_string(),
+            "bypassPermissions".to_string(),
+        ];
+
+        // Headless runs cannot answer approval prompts, so tools are
+        // auto-approved and the kernel-enforced read-only sandbox keeps a
+        // consultation from writing outside Grok's own state and temp
+        // directories. A `--sandbox` in `extra_args` replaces this profile.
+        if !self
+            .extra_args
+            .iter()
+            .any(|a| a == "--sandbox" || a.starts_with("--sandbox="))
+        {
+            args.push("--sandbox".to_string());
+            args.push("read-only".to_string());
+        }
+
+        if let Some(thread_id) = thread_id {
+            args.push("--resume".to_string());
+            args.push(thread_id.to_string());
+        }
+
+        if let Some(effort) = &self.reasoning_effort {
+            args.push("--reasoning-effort".to_string());
+            args.push(effort.clone());
+        }
+
+        args.extend(self.extra_args.iter().cloned());
+        args.push("--single".to_string());
+        args.push(prompt.to_string());
+        args
+    }
 }
 
 pub fn parse_grok_line(line: &str) -> StreamEvents {
@@ -140,29 +180,11 @@ impl LlmExecutor for GrokCliExecutor {
 
     fn execute(&self, req: ExecutionRequest) -> anyhow::Result<ExecuteResult> {
         let prepared = prepare_cli_request(req, append_file_refs);
-        let mut args = vec![
-            "--model".to_string(),
-            prepared.model.clone(),
-            "--output-format".to_string(),
-            "streaming-json".to_string(),
-            "--no-memory".to_string(),
-            "--permission-mode".to_string(),
-            "bypassPermissions".to_string(),
-        ];
-
-        if let Some(thread_id) = prepared.thread_id.as_deref() {
-            args.push("--resume".to_string());
-            args.push(thread_id.to_string());
-        }
-
-        if let Some(effort) = &self.reasoning_effort {
-            args.push("--reasoning-effort".to_string());
-            args.push(effort.clone());
-        }
-
-        args.extend(self.extra_args.iter().cloned());
-        args.push("--single".to_string());
-        args.push(prepared.stdin_prompt.clone());
+        let args = self.build_args(
+            &prepared.model,
+            prepared.thread_id.as_deref(),
+            &prepared.stdin_prompt,
+        );
 
         let log_path = grok_log_path(&self.env);
         let log_offset = log_path.as_deref().map(grok_log_offset).unwrap_or_default();
@@ -188,6 +210,33 @@ impl LlmExecutor for GrokCliExecutor {
 mod tests {
     use super::*;
     use crate::executors::stream::StreamReducer;
+
+    fn executor(extra_args: &[&str]) -> GrokCliExecutor {
+        GrokCliExecutor::new(
+            None,
+            extra_args.iter().map(|s| s.to_string()).collect(),
+            Default::default(),
+        )
+    }
+
+    #[test]
+    fn runs_in_read_only_sandbox_for_new_and_resumed_sessions() {
+        for thread_id in [None, Some("session-1")] {
+            let args = executor(&[]).build_args("grok-4.7", thread_id, "prompt");
+            assert!(
+                args.windows(2).any(|w| w == ["--sandbox", "read-only"]),
+                "{args:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn extra_args_sandbox_replaces_read_only_profile() {
+        for extra in [&["--sandbox", "workspace"][..], &["--sandbox=workspace"]] {
+            let args = executor(extra).build_args("grok-4.7", None, "prompt");
+            assert!(!args.iter().any(|a| a == "read-only"), "{args:?}");
+        }
+    }
 
     #[test]
     fn parses_thought_text_and_session_events() {

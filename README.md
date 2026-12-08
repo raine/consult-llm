@@ -553,6 +553,12 @@ consult-llm config set openai.reasoning_effort high  # none | minimal | low | me
 consult-llm config set openai.extra_args '--dangerously-bypass-approvals-and-sandbox'
 ```
 
+Consultations run in Codex's `read-only` sandbox for new and resumed threads,
+regardless of `sandbox_mode` in `~/.codex/config.toml`. Commands that would
+write files fail instead of waiting for approval. To allow writes, set a
+sandbox in `extra_args`, for example
+`'-c sandbox_mode="workspace-write"'`.
+
 The same `extra_args` field is supported on `gemini:` and `grok:` for their native CLI backends.
 
 #### Grok CLI
@@ -570,6 +576,10 @@ consult-llm config set grok.reasoning_effort high
 The backend uses the CLI's headless streaming JSON mode and preserves session
 IDs for multi-turn consultations. Authentication and subscription access are
 managed by the Grok CLI, so `XAI_API_KEY` is unnecessary.
+
+Consultations run under Grok's `read-only` sandbox profile, which blocks
+writes outside Grok's own state and temp directories. Set `--sandbox <profile>`
+in `grok.extra_args` to use a different profile.
 
 Provider blocks support `env` for values that should be set only while launching that provider backend:
 
@@ -608,6 +618,12 @@ consult-llm config set anthropic.reasoning_effort high  # low | medium | high | 
 consult-llm config set anthropic.extra_args '--permission-mode acceptEdits'
 ```
 
+By default the backend passes `--permission-mode dontAsk` and disallows the
+`Write`, `Edit`, and `NotebookEdit` tools, so a consultation cannot change files
+even when your Claude settings allow those tools. Read-only shell commands still
+run. A `--permission-mode` or `--dangerously-skip-permissions` in `extra_args` or
+a `claude-cli` profile's `args` replaces this default.
+
 Use the `profile` backend instead when you need a custom Claude command, model env var, prompt mode, or wrapper. Provider `env` is merged into profile env and takes precedence for matching keys.
 
 #### Profile backend
@@ -639,7 +655,7 @@ Run `consult-llm doctor` after configuring it. The provider row should show `via
 
 #### Pi backend
 
-Routes any model family through the [`pi`](https://pi.dev) coding agent and its configured subscriptions or API credentials. The backend uses Pi's JSON event stream, preserves Pi session IDs for multi-turn consultations, and leaves Pi's repository tools available for read-only investigation under the consultation system prompt.
+Routes any model family through the [`pi`](https://pi.dev) coding agent and its configured subscriptions or API credentials. The backend uses Pi's JSON event stream, preserves Pi session IDs for multi-turn consultations, and limits Pi to its read-only `read`, `grep`, `find`, and `ls` tools, so consultations cannot edit files or run shell commands.
 
 ```bash
 consult-llm config set openai.backend pi

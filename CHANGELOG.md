@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Consultations through the Codex, Claude, Grok, and Pi CLI backends can no longer write to your files. Codex and Grok now run in read-only sandboxes instead of inheriting your CLI settings, Claude loses its file-editing tools, and Pi is limited to read-only tools. To allow writes, see the [backend docs](README.md#codex-cli).
+
 ## v3.0.42 (2026-12-04)
 
 - Added GPT-6.2 Astra and Sol, Gemini 4 Neon, Carbon, Hydrogen, and Argon through the Gemini API, MiniMax M3, M3.1 Flash, and M4, and GLM 5.3 and 5.4. The provider selectors now prefer GPT-6.2 Astra, Gemini 4 Neon, MiniMax M4, and GLM 5.4 when allowed.

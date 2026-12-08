@@ -74,6 +74,28 @@ impl LlmExecutor for ClaudeCliExecutor {
             CliProfileInterface::Json => "json",
             CliProfileInterface::Text => "text",
         };
+        // Consultations are reviews, so keep Claude from writing files or
+        // running commands that need approval, regardless of the permission
+        // mode and allow rules in the user's Claude settings. `dontAsk` denies
+        // tool calls that would prompt, which still permits read-only shell
+        // commands, and the disallowed tools take precedence over allow rules.
+        // A permission mode in the configured args replaces this default.
+        // `--disallowedTools` is variadic, so an option must follow it; the
+        // boilerplate below always starts with one.
+        if !args.iter().any(|a| is_permission_mode_arg(a)) {
+            args.extend(
+                [
+                    "--permission-mode",
+                    "dontAsk",
+                    "--disallowedTools",
+                    "Write",
+                    "Edit",
+                    "NotebookEdit",
+                ]
+                .map(String::from),
+            );
+        }
+
         let boilerplate_flags: &[(&str, Option<&str>)] = &[
             ("-p", None),
             ("--output-format", Some(output_format)),
@@ -144,6 +166,12 @@ impl LlmExecutor for ClaudeCliExecutor {
             &mut parser,
         )
     }
+}
+
+fn is_permission_mode_arg(arg: &str) -> bool {
+    arg == "--permission-mode"
+        || arg.starts_with("--permission-mode=")
+        || arg == "--dangerously-skip-permissions"
 }
 
 // --- Parser ---
@@ -788,6 +816,58 @@ mod tests {
             .expect("execute");
         assert!(result.response.contains("--verbose"));
         assert!(!result.response.contains("--bare"));
+    }
+
+    fn spawned_args(extra: &[&str], thread_id: Option<&str>) -> Vec<String> {
+        let mut args = vec![
+            "-c".to_string(),
+            "printf '%s\\n' \"$@\"".to_string(),
+            "sh".to_string(),
+        ];
+        args.extend(extra.iter().map(|s| s.to_string()));
+        let executor = ClaudeCliExecutor::new(make_stdin_profile("sh", args));
+        let req = ExecutionRequest {
+            thread_id: thread_id.map(str::to_string),
+            ..request("", "system: test")
+        };
+        let result = executor.execute(req).expect("execute");
+        result.response.lines().map(str::to_string).collect()
+    }
+
+    const READ_ONLY_ARGS: [&str; 6] = [
+        "--permission-mode",
+        "dontAsk",
+        "--disallowedTools",
+        "Write",
+        "Edit",
+        "NotebookEdit",
+    ];
+
+    #[test]
+    fn executor_denies_write_tools_by_default() {
+        for thread_id in [None, Some("thr_abc")] {
+            let args = spawned_args(&[], thread_id);
+            let start = args
+                .iter()
+                .position(|a| a == "--permission-mode")
+                .unwrap_or_else(|| panic!("missing permission mode: {args:?}"));
+            assert_eq!(args[start..start + READ_ONLY_ARGS.len()], READ_ONLY_ARGS);
+            // The variadic --disallowedTools list must end at an option.
+            assert!(args[start + READ_ONLY_ARGS.len()].starts_with('-'));
+        }
+    }
+
+    #[test]
+    fn executor_keeps_configured_permission_mode() {
+        for configured in [
+            &["--permission-mode", "acceptEdits"][..],
+            &["--permission-mode=plan"],
+            &["--dangerously-skip-permissions"],
+        ] {
+            let args = spawned_args(configured, None);
+            assert!(!args.iter().any(|a| a == "dontAsk"), "{args:?}");
+            assert!(!args.iter().any(|a| a == "--disallowedTools"), "{args:?}");
+        }
     }
 
     #[test]
