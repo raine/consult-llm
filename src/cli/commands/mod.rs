@@ -5,4 +5,5 @@ pub mod init_config;
 pub mod init_prompt;
 pub mod install_skills;
 pub mod models;
+pub mod purge;
 pub mod update;

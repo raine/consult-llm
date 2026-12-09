@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `consult-llm purge` to delete session files left by old consultations in CLI backend stores and consult-llm's own run logs. It previews by default; pass `--yes` to delete. See [CLI utilities](README.md#cli-utilities).
 - Consultations through the Codex, Claude, Grok, and Pi CLI backends can no longer write to your files. Codex and Grok now run in read-only sandboxes instead of inheriting your CLI settings, Claude loses its file-editing tools, and Pi is limited to read-only tools. To allow writes, see the [backend docs](README.md#codex-cli).
 
 ## v3.0.42 (2026-12-04)

@@ -228,7 +228,6 @@ impl Config {
         &self.providers[&provider].env
     }
 
-    #[allow(dead_code)]
     /// Iterate over all provider runtime configs.
     pub fn iter_providers(&self) -> impl Iterator<Item = (&Provider, &ProviderRuntimeConfig)> {
         self.providers.iter()

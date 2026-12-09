@@ -429,12 +429,23 @@ consult-llm config set <key> <value>  # set a config value (user config by defau
 consult-llm init-config               # scaffold ~/.config/consult-llm/config.yaml
 consult-llm init-prompt               # scaffold ~/.config/consult-llm/SYSTEM_PROMPT.md
 consult-llm install-skills            # install bundled skills to platform skill dirs
+consult-llm purge                     # preview session files from old consultations
 consult-llm update                    # self-update the binary
 ```
 
 `consult-llm models` shows which models are active based on the configuration loaded for the current directory and prints `Default models:`, the ordered list used when `-m` is omitted. The `Default -m args:` line is a convenience for same-prompt calls; `--run` workflows use the model list to build one `--run model=...` entry per prompt.
 
 `consult-llm doctor` checks that each provider's backend dependency (API key or CLI binary) is satisfied, shows which config files were loaded, and validates session storage. Pass `--verbose` to see all config keys including unset defaults.
+
+`consult-llm purge` frees disk space used by old consultations. CLI backends keep a session transcript for every consultation in their own store (`~/.codex/sessions`, `~/.claude/projects`, `~/.gemini/antigravity-cli`, `~/.grok/sessions`, `~/.pi/agent/sessions`, `~/.cursor`), and consult-llm keeps per-run monitor logs under `~/.local/state/consult-llm`. The command finds threads last used more than 30 days ago and shows how many threads and bytes each backend would free. Nothing is deleted until you pass `--yes`.
+
+```bash
+consult-llm purge                               # preview threads older than 30 days
+consult-llm purge --older-than 7d --yes         # delete threads older than 7 days
+consult-llm purge --backend codex_cli --yes     # only Codex threads (repeatable)
+```
+
+Only sessions recorded in consult-llm's history are deleted, so sessions you started yourself in those CLIs are never touched. Threads with a running consultation are skipped. Stores moved with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, or `PI_CODING_AGENT_DIR`, in your environment or in a profile's or provider's `env`, are searched too. The history itself is kept, so the monitor's usage and cost stats are unaffected.
 
 ## Providers & Configuration
 

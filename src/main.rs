@@ -58,6 +58,7 @@ fn main() {
         }
         Some(cli::Command::Update) => cli::commands::update::run().map_err(Into::into),
         Some(cli::Command::Docs) => cli::commands::docs::run().map_err(Into::into),
+        Some(cli::Command::Purge(args)) => cli::commands::purge::run(args).map_err(Into::into),
         Some(cli::Command::CheckUpdate) => update::run_background_check().map_err(Into::into),
     };
 

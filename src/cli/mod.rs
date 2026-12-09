@@ -80,6 +80,8 @@ pub enum Command {
     InstallSkills(commands::install_skills::InstallSkillsArgs),
     /// Show bundled documentation
     Docs,
+    /// Delete session files left behind by old consultations (preview unless --yes)
+    Purge(commands::purge::PurgeArgs),
     /// Internal: background update check (self-spawned by update.rs).
     #[command(hide = true)]
     CheckUpdate,
