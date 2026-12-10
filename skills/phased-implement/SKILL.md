@@ -42,35 +42,9 @@ on the other.
 
 Start every phase whose dependencies are all merged. Write one prompt per phase
 to `prompts/<id>.md`, then spawn it from the current branch as described in the
-coordinator skill. The prompt includes the phase goal, the acceptance checks,
-the plan path, and these instructions:
-
-```markdown
-You are implementing one phase of a larger plan. Stay inside this phase's
-scope; other phases own the rest.
-
-1. Plan. Use the `consult` skill to ask for an implementation approach only
-   for a new feature or a design with real alternatives. Skip it for bug
-   fixes with a clear repro and mechanical changes. When you consult, ask
-   before forming your own design, so the answers are independent. Give the
-   goal, fixed decisions, and known facts, then ask one open question. Do
-   not add a numbered list of sub-questions or "X vs Y?" options: that
-   outline is your design, and every consultant will fill it in instead of
-   forming its own. Decide the approach using that input.
-2. Implement the smallest complete change that meets the acceptance checks,
-   reusing existing code before adding new layers. Run the validation command
-   and fix failures.
-3. Exercise the real result: run the CLI, app, or nearest real consumer
-   against the acceptance checks, not only the tests.
-4. Review. Use the `consult` skill to ask for a critical review of your diff,
-   looking for bugs, regressions, missed acceptance checks, and code that is
-   unnecessary or duplicates something existing. Treat findings as claims:
-   confirm each in the source before changing anything. Skip style nits and
-   speculative suggestions.
-5. Commit your work.
-6. Finish with a short report: `RESULT: success` or `RESULT: blocked`, what
-   changed, how you exercised it, validation result, and any open concerns.
-```
+coordinator skill. In the prompt, explicitly instruct the agent to use the
+`implement` skill for the assigned phase. Include the phase id, goal, scope
+boundaries, relative plan path, acceptance checks, and validation command.
 
 ## 3. Review and merge
 

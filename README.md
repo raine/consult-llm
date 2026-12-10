@@ -1182,7 +1182,7 @@ Platforms supported:
 
 ### Workflow skills
 
-All workflow skills accept `--<selector>` flags matching the selectors reported by `consult-llm models` (e.g. `--gemini`, `--openai`, `--deepseek`). With no selector flag, multi-model skills use the ordered `Default models` list printed by `consult-llm models`, which comes from `default_models`; duplicate entries are intentional and preserved.
+For skills that accept model selectors, use the `--<selector>` flags reported by `consult-llm models` (e.g. `--gemini`, `--openai`, `--deepseek`). With no selector flag, multi-model skills use the ordered `Default models` list printed by `consult-llm models`, which comes from `default_models`. Duplicate entries are intentional and preserved.
 
 - [`consult`](skills/consult/SKILL.md): ask one or more external LLMs; any number of `--<selector>` flags, plus `--browser` for clipboard/web mode
 - [`collab`](skills/collab/SKILL.md): multiple LLMs brainstorm together, building on each other's ideas
@@ -1191,8 +1191,8 @@ All workflow skills accept `--<selector>` flags matching the selectors reported 
 - [`debate-vs`](skills/debate-vs/SKILL.md): the agent debates one opponent LLM (`--<selector>` required), then synthesizes the best answer
 - [`panel`](skills/panel/SKILL.md): role-asymmetric advisory panel; each model speaks from one expert lens, agent synthesizes a trade-off resolution. The agent picks roles to fit the task (with a `--roles` override). Modes: `--mode design` (default) or `--mode review` for diff critique
 - [`review-panel`](skills/review-panel/SKILL.md): standalone multi-model code review of a diff with identical prompts; agent dedupes findings by severity/confidence. Read-only by default; `--fix` opt-in for localized must-fix items
-- [`implement`](skills/implement/SKILL.md): autonomous spec → plan → review → implement → red-team workflow. Evidence-gated reviewers, written feedback ledger, triggered debug loop, opt-in commits. Rigor knob: `--rigor lite|standard|deep`
-- [`phased-implement`](skills/phased-implement/SKILL.md): coordinator that splits a large task into dependent phases, each run by an agent in its own [workmux](https://github.com/raine/workmux) worktree. Phase agents use the `consult` skill for a plan (unless the change is simple), implement, get an LLM review of the diff, and commit; the coordinator merges phases one at a time and reviews the combined result. Requires `workmux` and its `coordinator` skill
+- [`/implement <task>`](skills/implement/SKILL.md) implements one task in the current worktree. It consults on the approach for new features or design choices, exercises the changed behavior, gets an LLM review of the diff, and commits.
+- [`phased-implement`](skills/phased-implement/SKILL.md) splits a task into dependent phases and delegates each to `/implement` in its own [workmux](https://github.com/raine/workmux) worktree. The coordinator schedules phases, merges them one at a time, and validates and reviews the combined result. Requires `workmux` and its `coordinator` skill.
 - [`workshop`](skills/workshop/SKILL.md): interactive design session - agent clarifies the idea with the user, fans out to multiple LLMs in parallel for divergent approach generation, user picks one, then co-design with optional multi-LLM critique. Saves a design doc; hand it to `/implement` to build
 
 See `skills/*/SKILL.md` for the exact prompts and invocation patterns.
