@@ -10,7 +10,6 @@ use crate::models::selector_priorities;
 pub enum Backend {
     Api,
     CodexCli,
-    GeminiCli,
     Agy,
     GrokCli,
     CursorCli,
@@ -26,7 +25,6 @@ impl Backend {
             "api" => Some(Backend::Api),
             "codex-cli" => Some(Backend::CodexCli),
             "agy" => Some(Backend::Agy),
-            "gemini-cli" => Some(Backend::GeminiCli),
             "grok-cli" => Some(Backend::GrokCli),
             "cursor-cli" => Some(Backend::CursorCli),
             "opencode" => Some(Backend::OpenCodeCli),
@@ -42,7 +40,6 @@ impl Backend {
             Backend::Api => "api",
             Backend::CodexCli => "codex-cli",
             Backend::Agy => "agy",
-            Backend::GeminiCli => "gemini-cli",
             Backend::GrokCli => "grok-cli",
             Backend::CursorCli => "cursor-cli",
             Backend::OpenCodeCli => "opencode",

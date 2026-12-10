@@ -304,12 +304,9 @@ mod tests {
 
     #[test]
     fn test_parse_config_cli_backend_no_key() {
-        let env = env_from(&[("CONSULT_LLM_GEMINI_BACKEND", "gemini-cli")]);
+        let env = env_from(&[("CONSULT_LLM_GEMINI_BACKEND", "agy")]);
         let (config, _) = parse_config(env).unwrap();
-        assert_eq!(
-            config.providers[&Provider::Gemini].backend,
-            Backend::GeminiCli
-        );
+        assert_eq!(config.providers[&Provider::Gemini].backend, Backend::Agy);
         assert!(
             config
                 .allowed_models
@@ -411,7 +408,6 @@ mod tests {
         let backends = [
             Backend::Api,
             Backend::CodexCli,
-            Backend::GeminiCli,
             Backend::Agy,
             Backend::GrokCli,
             Backend::CursorCli,

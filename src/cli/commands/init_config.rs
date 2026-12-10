@@ -7,7 +7,7 @@ const TEMPLATE: &str = r#"# consult-llm user config
 # extra_models: []
 
 # gemini:
-#   backend: gemini-cli
+#   backend: agy
 # openai:
 #   backend: codex-cli
 #   reasoning_effort: high

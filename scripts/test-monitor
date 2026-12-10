@@ -84,7 +84,7 @@ scenario_a() {
 
 	local c1 c2 c3
 	c1=$(new_uuid)
-	emit_consult_started "$file" "$c1" "gemini-3.1-pro-preview" "gemini_cli"
+	emit_consult_started "$file" "$c1" "gemini-3.1-pro-preview" "agy"
 	echo "[A] consulting gemini-3.1-pro-preview..."
 	sleep 3
 	emit_consult_finished_ok "$file" "$c1" 3200
@@ -92,7 +92,7 @@ scenario_a() {
 	sleep 1
 
 	c2=$(new_uuid)
-	emit_consult_started "$file" "$c2" "gemini-2.5-flash" "gemini_cli"
+	emit_consult_started "$file" "$c2" "gemini-2.5-flash" "agy"
 	echo "[A] consulting gemini-2.5-flash..."
 	sleep 2
 	emit_consult_finished_ok "$file" "$c2" 1800
@@ -100,7 +100,7 @@ scenario_a() {
 	sleep 1
 
 	c3=$(new_uuid)
-	emit_consult_started "$file" "$c3" "gemini-3.1-pro-preview" "gemini_cli"
+	emit_consult_started "$file" "$c3" "gemini-3.1-pro-preview" "agy"
 	echo "[A] consulting gemini-3.1-pro-preview..."
 	sleep 4
 	emit_consult_finished_ok "$file" "$c3" 4100

@@ -11,7 +11,6 @@ pub mod cli_runner;
 pub mod codex_cli;
 pub mod cursor_cli;
 pub mod cursor_models;
-pub mod gemini_cli;
 pub mod grok_cli;
 pub mod opencode_cli;
 mod opencode_db;
@@ -53,7 +52,7 @@ use crate::external_dirs::get_external_directories;
 use crate::git_worktree::get_main_worktree_path;
 
 /// Format file paths as relative `@path` references appended to the prompt.
-/// Used by Codex and Gemini CLI executors.
+/// Used by the CLI executors.
 pub fn append_file_refs(text: &str, file_paths: Option<&[PathBuf]>) -> String {
     match file_paths {
         Some(fps) if !fps.is_empty() => {

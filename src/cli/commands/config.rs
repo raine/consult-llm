@@ -173,27 +173,17 @@ mod tests {
     #[test]
     fn test_set_nested() {
         let mut doc = mapping();
-        set_nested_key(
-            &mut doc,
-            "gemini.backend",
-            Value::String("gemini-cli".into()),
-        )
-        .unwrap();
+        set_nested_key(&mut doc, "gemini.backend", Value::String("agy".into())).unwrap();
         let gemini = doc.as_mapping().unwrap().get("gemini").unwrap();
         let backend = gemini.as_mapping().unwrap().get("backend").unwrap();
-        assert_eq!(backend, &Value::String("gemini-cli".into()));
+        assert_eq!(backend, &Value::String("agy".into()));
     }
 
     #[test]
     fn test_set_preserves_existing_keys() {
         let mut doc = mapping();
         set_nested_key(&mut doc, "default_model", Value::String("gemini".into())).unwrap();
-        set_nested_key(
-            &mut doc,
-            "gemini.backend",
-            Value::String("gemini-cli".into()),
-        )
-        .unwrap();
+        set_nested_key(&mut doc, "gemini.backend", Value::String("agy".into())).unwrap();
         // Both keys present
         let m = doc.as_mapping().unwrap();
         assert!(m.contains_key("default_model"));

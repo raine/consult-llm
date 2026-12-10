@@ -181,7 +181,7 @@ mod tests {
     fn test_filter_by_availability_cli_no_key_needed() {
         let models = vec!["gemini-2.5-pro".into(), "gpt-5.2".into()];
         let providers = make_providers(&[
-            (Provider::Gemini, None, Backend::GeminiCli),
+            (Provider::Gemini, None, Backend::Agy),
             (Provider::OpenAI, None, Backend::CodexCli),
             (Provider::DeepSeek, None, Backend::Api),
             (Provider::MiniMax, None, Backend::Api),

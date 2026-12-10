@@ -51,8 +51,8 @@ mod tests {
 
     #[test]
     fn test_migrate_prefixed_env_fallback_unprefixed() {
-        let result = migrate_prefixed_env(None, Some("gemini-cli"), "OLD", "NEW");
-        assert_eq!(result, Some("gemini-cli".into()));
+        let result = migrate_prefixed_env(None, Some("agy"), "OLD", "NEW");
+        assert_eq!(result, Some("agy".into()));
     }
 
     #[test]

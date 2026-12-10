@@ -54,9 +54,9 @@ pub struct ProviderBlock {
     /// Extra environment variables passed to the selected backend process or API transport.
     #[serde(default)]
     pub env: BTreeMap<String, String>,
-    /// Extra CLI args appended to the underlying CLI invocation (codex/gemini).
+    /// Extra CLI args appended to the underlying CLI invocation (codex/agy).
     /// Tokenized with shell-style quoting; only honored for providers whose
-    /// active backend is `codex-cli` (openai) or `gemini-cli` (gemini).
+    /// active backend is `codex-cli` (openai) or `agy` (gemini).
     pub extra_args: Option<String>,
     /// Name of a CLI profile to use when the backend is profile-backed.
     pub cli_profile: Option<String>,
@@ -605,7 +605,7 @@ mod tests {
 
     #[test]
     fn test_parse_rejects_duplicate_provider_block() {
-        let yaml = "gemini:\n  backend: api\ngemini:\n  backend: gemini-cli\n";
+        let yaml = "gemini:\n  backend: api\ngemini:\n  backend: agy\n";
         // serde_yaml itself rejects duplicate mapping keys; this test pins that.
         assert!(ConfigFile::parse(yaml).is_err());
     }
@@ -630,7 +630,7 @@ system_prompt_path: /path/to/prompt.md
 no_update_check: true
 
 gemini:
-  backend: gemini-cli
+  backend: agy
   opencode_provider: google
   api_key: gem-key
   env:
@@ -694,7 +694,7 @@ zai:
         assert_eq!(m["XAI_API_KEY"], "xai-test");
 
         // Backends.
-        assert_eq!(m["CONSULT_LLM_GEMINI_BACKEND"], "gemini-cli");
+        assert_eq!(m["CONSULT_LLM_GEMINI_BACKEND"], "agy");
         assert_eq!(m["CONSULT_LLM_OPENAI_BACKEND"], "api");
         assert_eq!(m["CONSULT_LLM_ANTHROPIC_BACKEND"], "api");
         assert_eq!(m["CONSULT_LLM_DEEPSEEK_BACKEND"], "api");

@@ -21,7 +21,7 @@ emit "$S1_FILE" "\"type\":\"server_started\",\"version\":\"2.5.5+abc1234\",\"pid
 echo "Server 1: $S1_ID (PID $$)"
 
 sleep 1
-emit "$S1_FILE" "\"type\":\"consult_started\",\"id\":\"c_001\",\"model\":\"gemini-3.1-pro-preview\",\"backend\":\"gemini_cli\""
+emit "$S1_FILE" "\"type\":\"consult_started\",\"id\":\"c_001\",\"model\":\"gemini-3.1-pro-preview\",\"backend\":\"agy\""
 echo "  → Started consultation c_001 (gemini)"
 
 sleep 1

@@ -9,7 +9,6 @@ use crate::executors::api::ApiExecutor;
 use crate::executors::claude_cli::{ClaudeCliConfig, ClaudeCliExecutor};
 use crate::executors::codex_cli::CodexCliExecutor;
 use crate::executors::cursor_cli::CursorCliExecutor;
-use crate::executors::gemini_cli::GeminiCliExecutor;
 use crate::executors::grok_cli::GrokCliExecutor;
 use crate::executors::opencode_cli::OpenCodeCliExecutor;
 use crate::executors::pi_cli::PiCliExecutor;
@@ -107,10 +106,6 @@ impl ExecutorProvider {
                 env: cfg.env_for(provider).clone(),
                 extra_args: cfg.gemini_extra_args.clone(),
             }),
-            Backend::GeminiCli => Arc::new(GeminiCliExecutor::new(
-                cfg.gemini_extra_args.clone(),
-                cfg.env_for(provider).clone(),
-            )),
             Backend::GrokCli => Arc::new(GrokCliExecutor::new(
                 cfg.reasoning_effort_for(provider).map(str::to_string),
                 cfg.grok_extra_args.clone(),
