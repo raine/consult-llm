@@ -1,9 +1,8 @@
 # Changelog
 
-## Unreleased
+## v3.0.43 (2026-12-12)
 
 - Removed the `gemini-cli` backend, which is no longer supported. Set `gemini.backend` to `agy` (Antigravity CLI) or `api` instead. Configs that still select `gemini-cli` are rejected as an unknown backend.
-- `/implement <task>` now runs the same workflow used by each `/phased-implement` agent, including an LLM review of the diff before committing. Pass plan paths and validation commands in the task description. The previous preset and reviewer flags have been removed.
 - Added `consult-llm purge` to delete session files left by old consultations in CLI backend stores and consult-llm's own run logs. It previews by default; pass `--yes` to delete. See [CLI utilities](README.md#cli-utilities).
 - Consultations through the Codex, Claude, Grok, and Pi CLI backends can no longer write to your files. Codex and Grok now run in read-only sandboxes instead of inheriting your CLI settings, Claude loses its file-editing tools, and Pi is limited to read-only tools. To allow writes, see the [backend docs](README.md#codex-cli).
 

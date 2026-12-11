@@ -341,7 +341,7 @@ dependencies = [
 
 [[package]]
 name = "consult-llm"
-version = "3.0.42"
+version = "3.0.43"
 dependencies = [
  "anyhow",
  "arboard",
@@ -368,7 +368,7 @@ dependencies = [
 
 [[package]]
 name = "consult-llm-core"
-version = "3.0.42"
+version = "3.0.43"
 dependencies = [
  "chrono",
  "dirs",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "consult-llm-monitor"
-version = "3.0.42"
+version = "3.0.43"
 dependencies = [
  "arboard",
  "chrono",
