@@ -21,9 +21,18 @@ requested behavior and the repository's instructions.
    consumer. Check the observed result against the acceptance criteria.
 4. Use the `consult` skill to review the task's diff against those criteria.
    Ask about bugs, regressions, missed requirements, and unnecessary or
-   duplicated code. Confirm each finding in the source before acting on it.
-   Skip style nits and speculative suggestions. After fixes, rerun the
-   affected checks.
-5. Commit the completed change. Report `RESULT: success` or `RESULT: blocked`,
+   duplicated code. For behavioral findings, ask for the triggering input or
+   state and the expected and actual behavior.
+5. Before editing, try to reproduce each reported failure yourself on the
+   current diff. Run the CLI with the reported input, exercise the app, or
+   write a small script or focused test that calls the real implementation.
+   Compare the observed result with the requirement. If the scenario behaves
+   correctly, leave the code alone. If you cannot exercise the trigger,
+   report the finding as unverified and explain why. Use source inspection
+   for static claims such as duplicated logic. Skip style nits and
+   speculative suggestions.
+   For a confirmed failure, apply the smallest fix and rerun the same
+   reproduction to show the expected behavior, then rerun the affected checks.
+6. Commit the completed change. Report `RESULT: success` or `RESULT: blocked`,
    what changed, how you exercised it, the validation result, and any open
    concerns. Include the commit if successful or the blocker otherwise.
