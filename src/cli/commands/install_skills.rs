@@ -27,6 +27,14 @@ const SKILL_SOURCES: &[(&str, &str)] = &[
     ),
     ("panel", include_str!("../../../skills/panel/SKILL.md")),
     (
+        "phased-implement",
+        include_str!("../../../skills/phased-implement/SKILL.md"),
+    ),
+    (
+        "phased-implement-gasm",
+        include_str!("../../../skills/phased-implement-gasm/SKILL.md"),
+    ),
+    (
         "review-panel",
         include_str!("../../../skills/review-panel/SKILL.md"),
     ),

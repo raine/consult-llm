@@ -4,13 +4,14 @@ description: Coordinate a large implementation as phases run by workmux worktree
 allowed-tools: Bash, Read, Write, Glob, Grep
 ---
 
-Split a large task into phases and run each phase in its own workmux worktree
-agent. You are the coordinator: you plan, dispatch, review results, and merge.
-You do not edit source files.
+When invoked directly, load the workmux `coordinator` skill for launching,
+monitoring, and merging worktree agents. When invoked by
+`phased-implement-gasm`, use the gasm coordinator instructions it supplies
+for those operations.
 
-Load the `coordinator` skill first and follow it for all workmux mechanics:
-spawning, waiting, capturing, sending skills, merging one agent at a time, and
-continuing to monitor across interruptions.
+Run each phase in its own worktree. As coordinator, plan, dispatch, review
+results, and merge. Phase agents edit the source. Keep track of active agents
+across interruptions.
 
 Arguments are `$ARGUMENTS`. Everything is the task description, except
 `--plan <path>`, which loads an existing plan instead of writing one.
@@ -20,7 +21,8 @@ Arguments are `$ARGUMENTS`. Everything is the task description, except
 Check `git status` and stop if uncommitted changes would make merging unsafe.
 Record the start commit with `git rev-parse HEAD`.
 Create `history/<YYYY-MM-DD>-phased-<slug>/` for the plan and phase prompts.
-`history/` is shared with worktrees and is not committed.
+Keep these files uncommitted. If the plan is outside the worker's checkout
+and `history/` is not shared, include the relevant plan text in its prompt.
 
 Unless the split is obvious, use the `consult` skill to ask how to split the
 task into phases before writing the plan. Do not draft your own split first.
@@ -42,17 +44,18 @@ on the other.
 
 Start every phase whose dependencies are all merged. Write one prompt per phase
 to `prompts/<id>.md`, then spawn it from the current branch as described in the
-coordinator skill. In the prompt, explicitly instruct the agent to use the
+coordinator instructions. In the prompt, explicitly instruct the agent to use the
 `implement` skill for the assigned phase. Include the phase id, goal, scope
-boundaries, relative plan path, acceptance checks, and validation command.
+boundaries, plan path or excerpt, acceptance checks, and validation command.
+Use worktree-relative paths for files the agent needs to read.
 
 ## 3. Review and merge
 
 When a phase finishes, capture its output and read the report. Check that the
 branch has a commit and that the diff matches the phase goal.
 
-- If the phase succeeded, send it the merge skill. Merge one phase at a time and
-  wait for each merge to finish before starting the next.
+- If the phase succeeded, follow the coordinator's merge instructions. Merge one
+  phase at a time and confirm it landed before starting the next merge.
 - If it is blocked, failed, or out of scope, do not merge it. Keep its worktree,
   and do not start any phase that depends on it. Let unrelated phases continue.
 
