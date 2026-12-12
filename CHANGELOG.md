@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.44 (2026-12-12)
+
+- Added GPT-6.3 Astra support. The `openai` selector now prefers it when allowed.
+
 ## v3.0.43 (2026-12-12)
 
 - Removed the `gemini-cli` backend, which is no longer supported. Set `gemini.backend` to `agy` (Antigravity CLI) or `api` instead. Configs that still select `gemini-cli` are rejected as an unknown backend.
