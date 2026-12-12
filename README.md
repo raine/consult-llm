@@ -21,7 +21,7 @@
 
 `consult-llm` is a tool for getting a second opinion from another AI model,
 right inside your existing agent workflow. Use it to plan architecture,
-review changes, debate approaches, or get unstuck on tricky bugs. It supports GPT-6.2 Astra, Gemini 4 Neon, Claude Opus 5.5,
+review changes, debate approaches, or get unstuck on tricky bugs. It supports GPT-6.3 Astra, Gemini 4 Neon, Claude Opus 5.5,
 DeepSeek V4 Pro, MiniMax M4, Grok 4.7, and GLM 5.4, along with any `openrouter/*` model, with API and local CLI backends,
 multi-turn threads, git diff context, web-mode clipboard export, and a live monitor TUI.
 
@@ -542,13 +542,13 @@ Use the base model ID in commands, `allowed_models`, and `default_models` (for e
 
 #### Codex CLI
 
-Requires Codex CLI and `codex login`. GPT-6.2 Astra is the preferred built-in
+Requires Codex CLI and `codex login`. GPT-6.3 Astra is the preferred built-in
 OpenAI model and works with the Codex CLI backend:
 
 ```bash
 consult-llm config set openai.backend codex-cli
-consult-llm config set allowed_models '[gpt-6.2-astra]'
-consult-llm config set default_model gpt-6.2-astra
+consult-llm config set allowed_models '[gpt-6.3-astra]'
+consult-llm config set default_model gpt-6.3-astra
 consult-llm config set openai.reasoning_effort high  # none | minimal | low | medium | high | xhigh
 
 # Optional: append extra args to every `codex exec` invocation. Shell-quoted.
