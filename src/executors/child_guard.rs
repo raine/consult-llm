@@ -72,13 +72,17 @@ pub struct ChildGuard {
 
 impl ChildGuard {
     pub fn spawn(cmd: &mut Command) -> std::io::Result<Self> {
-        // Make the child its own process-group leader so signals routed
-        // through `send_signal` reach descendant processes (shell
-        // wrappers, tool subprocesses). Otherwise Ctrl-C cleanup only
-        // hits the immediate child and leaks orphaned work.
+        // Start the child in a new session so it leads its own process
+        // group: signals routed through `send_signal` then reach descendant
+        // processes (shell wrappers, tool subprocesses) instead of leaking
+        // orphaned work. A new session also detaches the controlling
+        // terminal. A mere background process group would keep the tty,
+        // and any descendant touching it (e.g. a login shell spawned by an
+        // agent's Bash tool) would be stopped by SIGTTIN/SIGTTOU, hanging
+        // the run forever.
         unsafe {
             cmd.pre_exec(|| {
-                if libc::setpgid(0, 0) == -1 {
+                if libc::setsid() == -1 {
                     return Err(std::io::Error::last_os_error());
                 }
                 Ok(())
