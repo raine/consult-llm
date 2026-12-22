@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added Claude Opus 5.6 support. The `anthropic` selector prefers it over older Opus models; Claude Fable models still take precedence when allowed.
+- Cost estimates now cover Claude Opus 5.5 and 5.6.
+
 ## v3.0.44 (2026-12-12)
 
 - Added GPT-6.3 Astra support. The `openai` selector now prefers it when allowed.

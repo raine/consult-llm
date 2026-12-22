@@ -55,6 +55,10 @@ fn get_pricing(model: &str) -> Option<ModelPricing> {
             input_per_million: 10.0,
             output_per_million: 50.0,
         },
+        "claude-opus-5-6" | "claude-opus-5-5" => ModelPricing {
+            input_per_million: 4.0,
+            output_per_million: 20.0,
+        },
         "claude-opus-5" | "claude-opus-4-7" => ModelPricing {
             input_per_million: 5.0,
             output_per_million: 25.0,
@@ -108,6 +112,16 @@ mod tests {
         assert!((cost.input_cost - 10.0).abs() < f64::EPSILON);
         assert!((cost.output_cost - 50.0).abs() < f64::EPSILON);
         assert!((cost.total_cost - 60.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn prices_claude_opus_5_5_and_5_6() {
+        for model in ["claude-opus-5-6", "claude-opus-5-5"] {
+            let cost = calculate_cost(1_000_000, 1_000_000, model);
+            assert!((cost.input_cost - 4.0).abs() < f64::EPSILON);
+            assert!((cost.output_cost - 20.0).abs() < f64::EPSILON);
+            assert!((cost.total_cost - 24.0).abs() < f64::EPSILON);
+        }
     }
 
     #[test]

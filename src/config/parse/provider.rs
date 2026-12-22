@@ -265,6 +265,15 @@ mod tests {
         assert!(
             config
                 .allowed_models
+                .contains(&"claude-opus-5-6".to_string())
+        );
+        assert_eq!(
+            registry.resolve_model(Some("claude-opus-5-6")).unwrap(),
+            "claude-opus-5-6"
+        );
+        assert!(
+            config
+                .allowed_models
                 .contains(&"claude-opus-5-5".to_string())
         );
         assert_eq!(

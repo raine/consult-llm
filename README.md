@@ -21,7 +21,7 @@
 
 `consult-llm` is a tool for getting a second opinion from another AI model,
 right inside your existing agent workflow. Use it to plan architecture,
-review changes, debate approaches, or get unstuck on tricky bugs. It supports GPT-6.3 Astra, Gemini 4 Neon, Claude Opus 5.5,
+review changes, debate approaches, or get unstuck on tricky bugs. It supports GPT-6.3 Astra, Gemini 4 Neon, Claude Opus 5.6,
 DeepSeek V4 Pro, MiniMax M4, Grok 4.7, and GLM 5.4, along with any `openrouter/*` model, with API and local CLI backends,
 multi-turn threads, git diff context, web-mode clipboard export, and a live monitor TUI.
 
@@ -834,7 +834,7 @@ If `default_models` names a model excluded by `allowed_models`, config loading f
 A selector such as `anthropic` resolves to the best enabled model of that family by a built-in priority order. Set `<provider>.selector_model` to make the selector resolve to a specific model instead. Other models of the family stay available by exact ID:
 
 ```bash
-consult-llm config set anthropic.selector_model claude-opus-5-5
+consult-llm config set anthropic.selector_model claude-opus-5-6
 ```
 
 The model must be an enabled model of that provider, otherwise config loading fails.
@@ -941,6 +941,8 @@ estimates show as zero for models without pricing data.
 | **Anthropic models**     |
 | `claude-fable-5-1`       | $10.00/M | $50.00/M |
 | `claude-fable-5`         | $10.00/M | $50.00/M |
+| `claude-opus-5-6`        | $4.00/M  | $20.00/M |
+| `claude-opus-5-5`        | $4.00/M  | $20.00/M |
 | `claude-opus-5`          | $5.00/M  | $25.00/M |
 | `claude-opus-4-7`        | $5.00/M  | $25.00/M |
 Pricing is per million tokens (M). Check the provider's current pricing page
