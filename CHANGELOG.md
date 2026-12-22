@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## v3.0.45 (2026-12-22)
 
 - Added Claude Opus 5.6 support. The `anthropic` selector prefers it over older Opus models; Claude Fable models still take precedence when allowed.
 - Cost estimates now cover Claude Opus 5.5 and 5.6.
+- Fixed consultations through CLI backends hanging forever with no output when a command run by the agent tried to access the terminal.
 
 ## v3.0.44 (2026-12-12)
 
